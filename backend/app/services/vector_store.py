@@ -10,7 +10,7 @@ from qdrant_client import QdrantClient, models
 from app.services.embedding_service import get_embedding_service
 
 
-DEFAULT_COLLECTION_NAME = "document_chunks"
+DEFAULT_COLLECTION_NAME = "document_chunks_v2"
 
 DEFAULT_STORAGE_PATH = (
     Path(__file__).resolve().parents[2] / "data" / "qdrant"
