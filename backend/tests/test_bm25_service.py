@@ -9,12 +9,12 @@ def test_tokenize_preserves_technology_names():
     result = tokenize(".NET, C#, C++, ASP.NET and Node.js")
 
     assert result == [
-        ".net",
+        "dotnet",
         "c#",
         "c++",
-        "asp.net",
-        "and",
-        "node.js",
+        "aspnet",
+        "dotnet",
+        "nodejs",
     ]
 
 
@@ -85,3 +85,109 @@ def test_invalid_limit_raises_error():
 
     with pytest.raises(ValueError):
         service.search("sample", limit=0)
+
+
+def test_stemming_normalizes_grammatical_variations():
+    result = tokenize(
+        "develop developed developing "
+        "build built building builds "
+        "use used using "
+        "technology technologies"
+    )
+
+    assert result == [
+        "develop", "develop", "develop",
+        "build", "build", "build", "build",
+        "use", "use", "use",
+        "technolog", "technolog",
+    ]
+
+
+def test_domain_aliases_normalize_technical_variations():
+    result = tokenize(
+        "JS TS dotnet ASPNET NodeJS ReactJS "
+        "CSharp Cplusplus DB tech"
+    )
+
+    assert result == [
+        "javascript",
+        "typescript",
+        "dotnet",
+        "aspnet",
+        "dotnet",
+        "nodejs",
+        "reactjs",
+        "c#",
+        "c++",
+        "databas",
+        "technolog",
+    ]
+
+
+def test_technical_terms_are_protected_from_stemming():
+    result = tokenize(
+        "Java JavaScript Angular AngularJS AWS "
+        "Elasticsearch Node.js .NET C# C++"
+    )
+
+    assert result == [
+        "java",
+        "javascript",
+        "angular",
+        "angularjs",
+        "aws",
+        "elasticsearch",
+        "nodejs",
+        "dotnet",
+        "c#",
+        "c++",
+    ]
+
+
+def test_stopwords_removed_but_negation_preserved():
+    result = tokenize(
+        "I did not build the application without authentication."
+    )
+
+    assert "i" not in result
+    assert "did" not in result
+    assert "the" not in result
+
+    assert "not" in result
+    assert "without" in result
+
+
+def test_javascript_framework_variants_normalize_identically():
+    assert tokenize("Node.js") == tokenize("nodejs")
+    assert tokenize("Node JS") == tokenize("node.js")
+
+    assert tokenize("React.js") == tokenize("reactjs")
+    assert tokenize("Express.js") == tokenize("expressjs")
+
+    assert tokenize("Next.js") == tokenize("nextjs")
+    assert tokenize("Vue.js") == tokenize("vuejs")
+
+
+def test_dotnet_variants_normalize_consistently():
+    assert tokenize(".NET") == ["dotnet"]
+    assert tokenize("dotnet") == ["dotnet"]
+
+    assert tokenize("ASP.NET") == ["aspnet", "dotnet"]
+
+    assert tokenize("ASP.NET Core") == [
+        "aspnet",
+        "dotnet",
+        "core",
+    ]
+
+
+def test_distinct_framework_names_remain_distinct():
+    assert tokenize("Java") != tokenize("JavaScript")
+    assert tokenize("Angular") != tokenize("AngularJS")
+    assert tokenize("React") != tokenize("React.js")
+    assert tokenize("Next") != tokenize("Next.js")
+
+
+def test_uppercase_it_is_preserved():
+    assert "it" in tokenize("Information Technology IT")
+    assert "it" not in tokenize("I built it using Python.")

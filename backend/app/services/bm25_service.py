@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from rank_bm25 import BM25Okapi
+from nltk.stem.snowball import SnowballStemmer
 
 
 DEFAULT_PROCESSED_DIR = (
@@ -14,15 +15,123 @@ DEFAULT_PROCESSED_DIR = (
     / "processed"
 )
 
-# Preserve common technology names such as .NET, C# and C++.
+# fix the RAW TEXT before it is split.
+TEXT_REPLACEMENTS = [
+    (re.compile(r"\basp\s*\.?\s*net\b", re.IGNORECASE), "aspnet dotnet"),
+    (re.compile(r"(?<![a-z0-9])\.net\b", re.IGNORECASE), "dotnet"),
+    (
+        re.compile(
+            r"\b(node|react|express|next|vue)\.?\s*js\b",
+            re.IGNORECASE,
+        ),
+        r"\1js",
+    ),
+]
+
+# Decides what counts as a "word"
 TOKEN_PATTERN = re.compile(
-    r"\.net|c\+\+|c#|[a-z0-9]+(?:\.[a-z0-9]+)*"
+    r"c\+\+|c#|[a-z0-9]+",
+    re.IGNORECASE,
 )
+
+# Negation words are intentionally excluded
+STOPWORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "been", "being", "but", "by", "can", "could", "did", "do", "does", "doing", "for", "from", "had", "has", "have", "having", "he", "her", "hers", "him", "his", "how", "i", "if", "in", "into", "is", "it", "its", "me", "my", "of", "on", "or", "our", "ours", "she", "so", "than", "that", "the", "their", "theirs", "them", "there", "these", "they", "this", "those", "then", "to", "too", "up", "was", "we", "were", "what", "when", "where", "which", "while", "who", "whom", "why", "will", "with", "would", "you", "your", "yours",
+}
+
+TOKEN_ALIASES = {
+    # Irregular verbs
+    "built": "build",
+    "led": "lead",
+    "wrote": "write",
+    "ran": "run",
+
+    # Common software abbreviations
+    "js": "javascript",
+    "ts": "typescript",
+    "csharp": "c#",
+    "cplusplus": "c++",
+    "k8s": "kubernetes",
+    "db": "database",
+    "mongo": "mongodb",
+    "postgres": "postgresql",
+    "tech": "technology",
+}
+
+# Preserve technical names from English stemming.
+PROTECTED_TECHNICAL_TERMS = {
+    "aspnet",
+    "dotnet",
+    "javascript",
+    "typescript",
+    "java",
+    "angular",
+    "angularjs",
+    "nodejs",
+    "reactjs",
+    "expressjs",
+    "nextjs",
+    "vuejs",
+    "mysql",
+    "mongodb",
+    "postgresql",
+    "elasticsearch",
+    "aws",
+    "athena",
+    "mern",
+    "tailwind",
+    "docker",
+    "rabbitmq",
+    "qdrant",
+    "fastapi",
+    "python",
+    "github",
+    "git",
+    "kubernetes",
+    "rest",
+    "api",
+    "jwt",
+    "sql",
+    "html",
+    "css",
+    "bm25",
+    "rag",
+    "ragas",
+    "llm",
+}
+
+STEMMER = SnowballStemmer("english")
 
 
 def tokenize(text: str) -> list[str]:
-    """Convert text into normalized searchable tokens."""
-    return TOKEN_PATTERN.findall(text.lower())
+    """Normalize text into searchable BM25 tokens."""
+
+    for pattern, replacement in TEXT_REPLACEMENTS:
+        text = pattern.sub(replacement, text)
+
+    normalized_tokens = []
+
+    for match in TOKEN_PATTERN.finditer(text):
+        raw_token = match.group(0)
+        token = raw_token.lower()
+
+        is_it_acronym = raw_token == "IT"
+
+        if token in STOPWORDS and not is_it_acronym:
+            continue
+
+        token = TOKEN_ALIASES.get(token, token)
+
+        if token in PROTECTED_TECHNICAL_TERMS:
+            normalized_tokens.append(token)
+            continue
+
+        if token.isalpha():
+            token = STEMMER.stem(token)
+
+        normalized_tokens.append(token)
+
+    return normalized_tokens
 
 
 class BM25Service:

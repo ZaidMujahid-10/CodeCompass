@@ -10,6 +10,8 @@ def hybrid_search(
     limit: int = 5,
     candidate_limit: int = 20,
     rrf_k: int = 60,
+    vector_weight: float = 1.0,
+    bm25_weight: float = 1.0,
 ) -> list[dict[str, Any]]:
     """
     Combine vector search and BM25 rankings using
@@ -28,6 +30,9 @@ def hybrid_search(
     if rrf_k <= 0:
         raise ValueError("RRF constant must be greater than zero")
 
+    if vector_weight <= 0 or bm25_weight <= 0:
+        raise ValueError("Retrieval weights must be greater than zero")
+
     query = query.strip()
 
     # Retrieve candidates independently from both methods.
@@ -43,12 +48,12 @@ def hybrid_search(
 
     fused_results: dict[str, dict[str, Any]] = {}
 
-    retrieval_lists = {
-        "vector": vector_results,
-        "bm25": bm25_results,
-    }
+    retrieval_lists = [
+        ("vector", vector_results, vector_weight),
+        ("bm25", bm25_results, bm25_weight),
+    ]
 
-    for method, results in retrieval_lists.items():
+    for method, results, weight in retrieval_lists:
         for rank, result in enumerate(results, start=1):
             chunk_id = result.get("chunk_id")
 
@@ -71,8 +76,7 @@ def hybrid_search(
                 },
             )
 
-            # Add this method's reciprocal rank contribution.
-            candidate["rrf_score"] += 1.0 / (rrf_k + rank)
+            candidate["rrf_score"] += weight / (rrf_k + rank)
 
             candidate[f"{method}_rank"] = rank
             candidate[f"{method}_score"] = float(result["score"])

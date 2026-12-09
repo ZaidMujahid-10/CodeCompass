@@ -1,0 +1,205 @@
+
+[
+  {
+    "query_id": "q1",
+    "query": "Which technologies and tools did I use during my Software Engineer role at Zeus Learning?",
+    "relevant_chunks": [
+      {"filename": "Zaid_Resume.pdf", "chunk_index": 0},
+      {"filename": "Zaid_Resume.pdf", "chunk_index": 1},
+      {"filename": "Interview prep gpt.pdf", "chunk_index": 387},
+      {"filename": "Interview prep gpt.pdf", "chunk_index": 388},
+      {"filename": "Interview prep gpt.pdf", "chunk_index": 393}
+    ]
+  },
+  {
+    "query_id": "q2",
+    "query": "What were my contributions to the Angular 17 to Angular 19 migration at Zeus Learning?",
+    "relevant_chunks": [
+      {"filename": "Zaid_Resume.pdf", "chunk_index": 1},
+      {"filename": "Interview prep gpt.pdf", "chunk_index": 387}
+    ]
+  },
+  
+  {
+    "query_id": "q3",
+    "query": "What did I build in my MedTracker project and which technologies did I use?",
+    "relevant_chunks": [
+      {
+        "filename": "Zaid_Resume.pdf",
+        "chunk_index": 2
+      },
+      {
+        "filename": "Interview prep gpt.pdf",
+        "chunk_index": 459
+      },
+      {
+        "filename": "Interview prep gpt.pdf",
+        "chunk_index": 460
+      },
+      {
+        "filename": "Interview prep gpt.pdf",
+        "chunk_index": 461
+      }
+    ]
+  },
+  {
+    "query_id": "q4",
+    "query": "Which college did I attend, what degree did I complete, and what was my CGPA?",
+    "relevant_chunks": [
+      {"filename": "Zaid_Resume.pdf", "chunk_index": 3}
+    ]
+  },
+  {
+    "query_id": "q5",
+    "query": "Which reporting features did I implement for teachers and administrators?",
+    "relevant_chunks": [
+      {"filename": "Zaid_Resume.pdf", "chunk_index": 0}
+    ]
+  },
+  {
+    "query_id": "q6",
+    "query": "How did I improve report retrieval speed and what search architecture did I use?",
+    "relevant_chunks": [
+      {"filename": "Zaid_Resume.pdf", "chunk_index": 0}
+    ]
+  },
+  {
+    "query_id": "q7",
+    "query": "What did the Angular 17 to Angular 19 migration involve and how did I validate the changes?",
+    "relevant_chunks": [
+      {"filename": "Zaid_Resume.pdf", "chunk_index": 1}
+    ]
+  },
+  {
+    "query_id": "q8",
+    "query": "How many UI and functional defects did I resolve and over what period?",
+    "relevant_chunks": [
+      {"filename": "Zaid_Resume.pdf", "chunk_index": 1}
+    ]
+  },
+  {
+    "query_id": "q9",
+    "query": "What work did I do to support AWS Athena reporting and query performance?",
+    "relevant_chunks": [
+      {"filename": "Zaid_Resume.pdf", "chunk_index": 1}
+    ]
+  },
+  {
+    "query_id": "q10",
+    "query": "What were my personal contributions to the Electronic Health Record hackathon project?",
+    "relevant_chunks": [
+      {"filename": "Zaid_Resume.pdf", "chunk_index": 2}
+    ]
+  },
+  {
+    "query_id": "q11",
+    "query": "How did I implement authentication and database modelling in MedTracker?",
+    "relevant_chunks": [
+      {"filename": "Zaid_Resume.pdf", "chunk_index": 2},
+      {"filename": "Interview prep gpt.pdf", "chunk_index": 461}
+    ]
+  },
+  {
+    "query_id": "q12",
+    "query": "Which programming languages are listed in my resume?",
+    "relevant_chunks": [
+      {"filename": "Zaid_Resume.pdf", "chunk_index": 2}
+    ]
+  },
+  {
+    "query_id": "q13",
+    "query": "Which frontend technologies and frameworks are listed in my resume?",
+    "relevant_chunks": [
+      {"filename": "Zaid_Resume.pdf", "chunk_index": 2}
+    ]
+  },
+  {
+    "query_id": "q14",
+    "query": "Which backend frameworks, databases, search technologies and development tools are listed in my skills?",
+    "relevant_chunks": [
+      {"filename": "Zaid_Resume.pdf", "chunk_index": 2},
+      {"filename": "Zaid_Resume.pdf", "chunk_index": 3}
+    ]
+  },
+  {
+    "query_id": "q15",
+    "query": "What leadership and problem-solving achievements are mentioned in my resume?",
+    "relevant_chunks": [
+      {"filename": "Zaid_Resume.pdf", "chunk_index": 3}
+    ]
+  },
+  {
+    "query_id": "q16",
+    "query": "Which topics are listed under High Level Design in my System Design notes?",
+    "relevant_chunks": [
+      {"filename": "System Design.txt", "chunk_index": 0},
+      {"filename": "System Design.txt", "chunk_index": 1}
+    ]
+  },
+  {
+    "query_id": "q17",
+    "query": "Which resources are listed for caching, load balancers, API gateways and content delivery networks?",
+    "relevant_chunks": [
+      {"filename": "System Design.txt", "chunk_index": 0}
+    ]
+  },
+  {
+    "query_id": "q18",
+    "query": "Which architecture and database scaling topics are included in my High Level Design notes?",
+    "relevant_chunks": [
+      {"filename": "System Design.txt", "chunk_index": 0},
+      {"filename": "System Design.txt", "chunk_index": 1}
+    ]
+  },
+  {
+    "query_id": "q19",
+    "query": "Which Low Level Design principles and design pattern resources have I saved?",
+    "relevant_chunks": [
+      {"filename": "System Design.txt", "chunk_index": 1}
+    ]
+  },
+  {
+    "query_id": "q20",
+    "query": "Which database transaction topics and ACID-related concepts are included in my notes?",
+    "relevant_chunks": [
+      {"filename": "System Design.txt", "chunk_index": 1}
+    ]
+  },
+  {
+    "query_id": "q21",
+    "query": "Which database topics are listed for normalization, indexing, pagination and query optimization?",
+    "relevant_chunks": [
+      {"filename": "System Design.txt", "chunk_index": 2}
+    ]
+  },
+  {
+    "query_id": "q22",
+    "query": "Which OOPS concept and learning resources are included in my notes?",
+    "relevant_chunks": [
+      {"filename": "System Design.txt", "chunk_index": 2}
+    ]
+  },
+  {
+    "query_id": "q23",
+    "query": "Which backend programming language and framework resources are listed in my System Design notes?",
+    "relevant_chunks": [
+      {"filename": "System Design.txt", "chunk_index": 2}
+    ]
+  },
+  {
+    "query_id": "q24",
+    "query": "Which document formats does the README support for upload, and which API endpoints are documented?",
+    "relevant_chunks": [
+      {"filename": "README.md", "chunk_index": 0},
+      {"filename": "README.md", "chunk_index": 1}
+    ]
+  },
+  {
+    "query_id": "q25",
+    "query": "Where are uploaded documents and processed chunks stored, and what limitations are documented in the README?",
+    "relevant_chunks": [
+      {"filename": "README.md", "chunk_index": 0},
+      {"filename": "README.md", "chunk_index": 1}
+    ]
+  }
+]

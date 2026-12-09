@@ -90,3 +90,45 @@ def test_hybrid_search_rejects_invalid_candidate_limit():
             "What technologies?",
             candidate_limit=0,
         )
+
+
+def test_weighted_rrf_gives_bm25_higher_contribution(monkeypatch):
+
+    vector_results = [
+        {
+            "chunk_id": "chunk-a",
+            "text": "Content A",
+            "score": 0.9,
+            "metadata": {},
+        },
+        {
+            "chunk_id": "chunk-b",
+            "text": "Content B",
+            "score": 0.8,
+            "metadata": {},
+        },
+    ]
+
+    monkeypatch.setattr(
+        hybrid_search_service,
+        "semantic_search",
+        lambda query, limit: vector_results,
+    )
+
+    monkeypatch.setattr(
+        hybrid_search_service,
+        "get_bm25_service",
+        lambda: FakeBM25Service(),
+    )
+
+    results = hybrid_search_service.hybrid_search(
+        "What technologies did I use?",
+        limit=3,
+        vector_weight=1.0,
+        bm25_weight=2.0,
+    )
+
+    assert results[0]["chunk_id"] == "chunk-a"
+
+    assert results[0]["rrf_score"] == pytest.approx(3 / 61)
+    assert results[1]["rrf_score"] == pytest.approx(2 / 62)
