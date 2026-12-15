@@ -30,6 +30,11 @@ class FakeLLMService:
         self.last_contexts = contexts
         return self.generated_answer
 
+    def resolve_follow_up_question(self, question, conversation_history):
+        self.last_history = conversation_history
+
+        return self.resolved_question or question
+
 
 @pytest.fixture
 def retrieval_results():
@@ -193,3 +198,40 @@ def test_rag_service_rejects_invalid_limit(limit):
 
     with pytest.raises(ValueError, match="positive integer"):
         service.answer_question("Test question", limit=limit)
+
+
+def test_rag_service_resolves_follow_up_before_retrieval(
+    retrieval_results,
+):
+    bm25 = FakeBM25Service(retrieval_results)
+    llm = FakeLLMService()
+
+    llm.resolved_question = "Which technologies does Orchid Relay use?"
+
+    service = RAGService(bm25_service=bm25, llm_service=llm)
+
+    history = [
+        {
+            "role": "user",
+            "content": "What is Orchid Relay?",
+        },
+        {
+            "role": "assistant",
+            "content": "Orchid Relay monitors delayed background jobs.",
+        },
+    ]
+
+    service.answer_question(
+        question="Which technologies does it use?",
+        conversation_history=history,
+    )
+
+    assert bm25.last_query == (
+        "Which technologies does Orchid Relay use?"
+    )
+
+    assert llm.last_question == (
+        "Which technologies does Orchid Relay use?"
+    )
+
+    assert llm.last_history == history

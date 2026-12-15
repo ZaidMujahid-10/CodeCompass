@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, File, HTTPException, UploadFile, status
 
@@ -8,6 +8,9 @@ from app.core.config import settings
 from app.schemas.document import DocumentSummary, DocumentUploadResponse
 from app.services.document_loader import SUPPORTED_EXTENSIONS
 from app.services.ingestion import ensure_data_directories, ingest_saved_document
+from app.services.bm25_service import get_bm25_service
+from app.services.rag_service import get_rag_service
+from fastapi.responses import FileResponse
 
 router = APIRouter(prefix="/documents", tags=["Documents"])
 
@@ -51,6 +54,9 @@ async def upload_document(file: UploadFile = File(...)):
             original_filename=original_filename,
             document_id=document_id,
         )
+        # Refresh cached retrieval services
+        get_rag_service.cache_clear()
+        get_bm25_service.cache_clear()
     except (ValueError, UnicodeDecodeError) as exc:
         saved_path.unlink(missing_ok=True)
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -79,3 +85,85 @@ def list_documents():
         summaries.append(DocumentSummary(**data))
 
     return sorted(summaries, key=lambda item: item.uploaded_at, reverse=True)
+
+
+@router.get("/{document_id}/file", response_class=FileResponse)
+def get_document_file(document_id: str):
+    """Open an uploaded document in the browser."""
+
+    # Validate document ID
+    try:
+        document_id = str(UUID(document_id))
+    except ValueError:
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found.",
+        )
+
+    # Get the original filename from its manifest.
+    manifest_path = (
+        settings.processed_dir
+        / f"{document_id}.manifest.json"
+    )
+
+    if not manifest_path.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found.",
+        )
+
+    try:
+        manifest = json.loads(
+            manifest_path.read_text(encoding="utf-8")
+        )
+    except (json.JSONDecodeError, OSError) as exc:
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to read document metadata.",
+        ) from exc
+
+    original_filename = manifest.get("filename")
+
+    if not isinstance(original_filename, str):
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found.",
+        )
+
+    original_filename = Path(original_filename).name
+    suffix = Path(original_filename).suffix.lower()
+
+    # Only formats supported by our application.
+    media_types = {
+        ".pdf": "application/pdf",
+        ".md": "text/plain; charset=utf-8",
+        ".txt": "text/plain; charset=utf-8",
+    }
+
+    media_type = media_types.get(suffix)
+
+    if media_type is None:
+        raise HTTPException(
+            status_code=415,
+            detail="Unsupported document format.",
+        )
+
+    # Store using UUID + original extension.
+    file_path = settings.uploads_dir / f"{document_id}{suffix}"
+
+    if not file_path.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="Original document file not found.",
+        )
+
+    return FileResponse(
+        path=file_path,
+        media_type=media_type,
+        filename=original_filename,
+        content_disposition_type="inline",
+        headers={
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "no-store",
+        },
+    )

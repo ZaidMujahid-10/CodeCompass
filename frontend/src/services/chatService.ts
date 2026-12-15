@@ -1,15 +1,15 @@
-import type { ChatRequest, ChatResponse } from "../types/chat";
-
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+import { API_BASE_URL } from "./apiConfig";
+import type { ChatRequest, ChatResponse, ChatHistoryMessage } from "../types/chat";
 
 export async function askQuestion(
   question: string,
-  limit: number = 5
+  limit: number = 5,
+  conversationHistory: ChatHistoryMessage[] = []
 ): Promise<ChatResponse> {
   const requestBody: ChatRequest = {
     question,
     limit,
+    conversation_history: conversationHistory,
   };
 
   const response = await fetch(`${API_BASE_URL}/api/chat/ask`, {

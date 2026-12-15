@@ -150,3 +150,51 @@ def test_gemini_api_error_is_wrapped(contexts):
 
     with pytest.raises(GeminiGenerationError, match="Gemini generation failed"):
         service.generate_answer("What technologies are used?", contexts)
+
+
+def test_resolve_follow_up_question_uses_conversation_history():
+    output = {
+        "question": "Which technologies does Orchid Relay use?"
+    }
+
+    client = FakeGeminiClient(output_text=json.dumps(output))
+    service = GeminiLLMService(client=client, model="test-model")
+
+    history = [
+        {
+            "role": "user",
+            "content": "What is Orchid Relay designed to monitor?",
+        },
+        {
+            "role": "assistant",
+            "content": (
+                "Orchid Relay monitors delayed background jobs."
+            ),
+        },
+    ]
+
+    result = service.resolve_follow_up_question(
+        question="Which technologies does it use?",
+        conversation_history=history,
+    )
+
+    assert result == "Which technologies does Orchid Relay use?"
+
+    call_args = client.interactions.call_args
+
+    assert "Orchid Relay monitors delayed background jobs" in call_args["input"]
+    assert "Which technologies does it use?" in call_args["input"]
+    assert call_args["store"] is False
+
+
+def test_resolve_follow_up_question_without_history_skips_gemini():
+    client = FakeGeminiClient()
+    service = GeminiLLMService(client=client)
+
+    result = service.resolve_follow_up_question(
+        question="What is BM25?",
+        conversation_history=[],
+    )
+
+    assert result == "What is BM25?"
+    assert client.interactions.called is False

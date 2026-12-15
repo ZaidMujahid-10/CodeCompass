@@ -16,9 +16,10 @@ class FakeRAGService:
         self.last_question = None
         self.last_limit = None
 
-    def answer_question(self, question, limit=5):
+    def answer_question(self, question, limit=5, conversation_history=None):
         self.last_question = question
         self.last_limit = limit
+        self.last_history = conversation_history or []
 
         if self.error:
             raise self.error
@@ -132,3 +133,36 @@ def test_chat_endpoint_returns_500_for_unexpected_error(monkeypatch):
 
     assert response.status_code == 500
     assert "Unable to process the question" in response.json()["detail"]
+
+
+def test_chat_endpoint_forwards_conversation_history(monkeypatch):
+    fake_service = FakeRAGService()
+
+    monkeypatch.setattr(
+        chat_route,
+        "get_rag_service",
+        lambda: fake_service,
+    )
+
+    history = [
+        {
+            "role": "user",
+            "content": "What is Orchid Relay?",
+        },
+        {
+            "role": "assistant",
+            "content": "Orchid Relay monitors delayed background jobs.",
+        },
+    ]
+
+    response = client.post(
+        "/api/chat/ask",
+        json={
+            "question": "Which technologies does it use?",
+            "limit": 5,
+            "conversation_history": history,
+        },
+    )
+
+    assert response.status_code == 200
+    assert fake_service.last_history == history

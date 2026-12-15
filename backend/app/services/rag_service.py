@@ -8,7 +8,7 @@ from app.services.llm_service import (
     GeminiLLMService,
     GeneratedAnswer,
 )
-
+from collections.abc import Mapping, Sequence
 
 class RAGService:
     """
@@ -104,35 +104,47 @@ class RAGService:
         self,
         question: str,
         limit: int = 5,
+        conversation_history: Sequence[Mapping[str, str]] | None = None,
     ) -> ChatResponse:
-        """Retrieve relevant chunks and generate a grounded answer."""
+        """Retrieve relevant chunks and generate a conversational answer."""
         if not isinstance(question, str) or not question.strip():
             raise ValueError("Question cannot be empty.")
 
         if isinstance(limit, bool) or not isinstance(limit, int) or limit <= 0:
             raise ValueError("Limit must be a positive integer.")
 
-        # 1. Retrieve relevant chunks using BM25.
+        question = question.strip()
+
+        # 1. Resolve follow-up references before retrieval.
+        retrieval_question = question
+
+        if conversation_history:
+            retrieval_question = self.llm_service.resolve_follow_up_question(
+                question=question,
+                conversation_history=conversation_history[-8:],
+            )
+
+        # 2. Retrieve relevant chunks using the standalone question.
         retrieval_results = self.bm25_service.search(
-            question.strip(),
+            retrieval_question,
             limit=limit,
         )
 
         if not isinstance(retrieval_results, list):
             raise RuntimeError("BM25 search must return a list of results.")
 
-        # 2. Prepare contexts and preserve source metadata.
+        # 3. Prepare contexts and preserve source metadata.
         contexts, citation_lookup = self._prepare_contexts(
             retrieval_results
         )
 
-        # 3. Generate a grounded answer.
+        # 4. Generate a grounded answer.
         generated: GeneratedAnswer = self.llm_service.generate_answer(
-            question=question.strip(),
+            question=retrieval_question,
             contexts=contexts,
         )
 
-        # 4. Resolve the LLM's source IDs into actual document citations.
+        # 5. Resolve source IDs into actual document citations.
         citations = [
             citation_lookup[source_id]
             for source_id in generated.citation_ids

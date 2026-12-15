@@ -10,6 +10,7 @@ export interface ChatCitation {
 export interface ChatRequest {
   question: string;
   limit: number;
+  conversation_history: ChatHistoryMessage[];
 }
 
 export interface ChatResponse {
@@ -25,4 +26,9 @@ export interface ChatMessageData {
   content: string;
   citations?: ChatCitation[];
   retrievedCount?: number;
+}
+
+export interface ChatHistoryMessage {
+  role: "user" | "assistant";
+  content: string;
 }

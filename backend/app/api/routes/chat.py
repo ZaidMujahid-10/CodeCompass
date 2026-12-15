@@ -28,6 +28,10 @@ def ask_question(request: ChatRequest) -> ChatResponse:
         return rag_service.answer_question(
             question=request.question,
             limit=request.limit,
+            conversation_history=[
+                message.model_dump()
+                for message in request.conversation_history
+            ],
         )
 
     except GeminiGenerationError as exc:
